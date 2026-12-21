@@ -30,7 +30,7 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 <button type="submit">Lanjut ke pembayaran</button></form></section>
 <section id="payment" class="card hidden" style="margin-top:20px;text-align:center">
 <h2>Pembayaran QRIS</h2><p id="payDetails" class="muted"></p><div class="price" id="payPrice"></div>
-<img class="qris" src="assets/qris-ns17-shop.jpg" alt="QRIS NS17 SHOP">
+<img class="qris" src="./qris-ns17-shop.jpg" alt="QRIS NS17 SHOP">
 <div class="notice">Bayar sesuai fee turnamen. QRIS ini statis, jadi nominal perlu dimasukkan manual. Admin memeriksa pembayaran sebelum akses grup diberikan.</div>
 <button id="proofBtn">Sudah transfer — konfirmasi ke admin</button><p id="paymentMsg" class="muted"></p>
 </section></main><footer>NS17 Tournament • Pendaftaran dan pembayaran</footer>
@@ -38,8 +38,8 @@ footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
 /* Ubah link grup dan nomor admin di sini. Jangan membagikan link grup sebelum pembayaran valid. */
 const adminNumber="628999438383";
 const tournaments=[
-{id:"ftcs",name:"FT CS",fee:2000,poster:"assets/ft-cs-poster.png",max:12,joined:0,groupLink:"https://chat.whatsapp.com/ISI_LINK_GRUP_FT_CS"},
-{id:"ftbr",name:"FT Battle Royale",fee:3000,poster:"assets/ft-battle-royale-poster.png",max:12,joined:0,groupLink:"https://chat.whatsapp.com/ISI_LINK_GRUP_FT_BR"}
+{id:"ftcs",name:"FT CS",fee:2000,poster:"./ft-cs-poster.png",max:12,joined:0,groupLink:"https://chat.whatsapp.com/ISI_LINK_GRUP_FT_CS"},
+{id:"ftbr",name:"FT Battle Royale",fee:3000,poster:"./ft-battle-royale-poster.png",max:12,joined:0,groupLink:"https://chat.whatsapp.com/ISI_LINK_GRUP_FT_BR"}
 ];
 let selected=null,participant=null;
 const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
@@ -49,3 +49,4 @@ document.getElementById("form").addEventListener("submit",e=>{e.preventDefault()
 document.getElementById("proofBtn").addEventListener("click",()=>{const msg=encodeURIComponent(`Halo admin NS17, saya sudah transfer untuk ${selected.name}. Nama: ${participant.nickname}, ID game: ${participant.gameid}, WA: ${participant.phone}, fee: ${rupiah(selected.fee)}. Mohon verifikasi pembayaran.`);window.open(`https://wa.me/${adminNumber}?text=${msg}`,"_blank");document.getElementById("paymentMsg").textContent="WhatsApp admin terbuka. Setelah pembayaran valid, admin memberikan link grup turnamen."});
 render();
 </script></body></html>
+
