@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NS17 Tournament</title>
+<style>
+:root{--bg:#090d18;--panel:#151b2b;--line:#303a52;--text:#f4f6ff;--muted:#aab4ca;--accent:#e11d48;--green:#22c55e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#20223a,#090d18 60%);font-family:system-ui,sans-serif;color:var(--text)}
+header{text-align:center;padding:25px 15px;border-bottom:1px solid var(--line)}header h1{margin:0;font-size:clamp(25px,5vw,38px)}header p{color:var(--muted);margin:8px 0}
+main{max-width:980px;margin:25px auto;padding:0 15px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;overflow:hidden}
+.poster{width:100%;height:auto;display:block;border-radius:10px;margin-bottom:14px}
+h2{margin:7px 0}.price{font-size:27px;font-weight:800;margin:8px 0;color:#fda4af}.muted{color:var(--muted)}.pill{display:inline-block;background:#26334e;padding:5px 10px;border-radius:30px;font-size:12px}
+button{width:100%;border:0;border-radius:10px;background:var(--accent);color:white;padding:12px;font-weight:750;margin-top:12px;cursor:pointer}button:disabled{background:#475569}
+label{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}input{width:100%;padding:12px;border-radius:9px;background:#0c1220;color:white;border:1px solid var(--line)}
+.hidden{display:none}.qris{display:block;width:100%;max-width:420px;margin:15px auto;background:white;border-radius:12px}
+.notice{padding:12px;border-radius:10px;background:#29213b;color:#ddd2ff;font-size:14px}
+footer{text-align:center;color:var(--muted);padding:30px;font-size:13px}
+</style></head>
+<body>
+<header><h1>NS17 TOURNAMENT</h1><p>Daftar turnamen • Pembayaran QRIS • Akses grup peserta</p></header>
+<main>
+<section id="events" class="grid"></section>
+<section id="register" class="card hidden" style="margin-top:20px">
+<h2 id="eventTitle">Form pendaftaran</h2><p id="eventInfo" class="muted"></p>
+<form id="form">
+<label>Nickname / Nama peserta</label><input id="nickname" required maxlength="40">
+<label>ID game / ID peserta</label><input id="gameid" required maxlength="40">
+<label>Nomor WhatsApp</label><input id="phone" required type="tel" placeholder="08xxxxxxxxxx" maxlength="20">
+<button type="submit">Lanjut ke pembayaran</button></form></section>
+<section id="payment" class="card hidden" style="margin-top:20px;text-align:center">
+<h2>Pembayaran QRIS</h2><p id="payDetails" class="muted"></p><div class="price" id="payPrice"></div>
+<img class="qris" src="assets/qris-ns17-shop.jpg" alt="QRIS NS17 SHOP">
+<div class="notice">Bayar sesuai fee turnamen. QRIS ini statis, jadi nominal perlu dimasukkan manual. Admin memeriksa pembayaran sebelum akses grup diberikan.</div>
+<button id="proofBtn">Sudah transfer — konfirmasi ke admin</button><p id="paymentMsg" class="muted"></p>
+</section></main><footer>NS17 Tournament • Pendaftaran dan pembayaran</footer>
+<script>
+/* Ubah link grup dan nomor admin di sini. Jangan membagikan link grup sebelum pembayaran valid. */
+const adminNumber="628XXXXXXXXXX";
+const tournaments=[
+{id:"ftcs",name:"FT CS",fee:2000,poster:"assets/ft-cs-poster.png",max:12,joined:0,groupLink:"https://chat.whatsapp.com/ISI_LINK_GRUP_FT_CS"},
+{id:"ftbr",name:"FT Battle Royale",fee:3000,poster:"assets/ft-battle-royale-poster.png",max:12,joined:0,groupLink:"https://chat.whatsapp.com/ISI_LINK_GRUP_FT_BR"}
+];
+let selected=null,participant=null;
+const rupiah=n=>"Rp"+n.toLocaleString("id-ID");
+function render(){document.getElementById("events").innerHTML=tournaments.map(t=>`<article class="card"><img class="poster" src="${t.poster}" alt="Poster ${t.name}"><span class="pill">${t.joined>=t.max?"FULL":"Pendaftaran dibuka"}</span><h2>${t.name}</h2><div class="price">${rupiah(t.fee)}</div><p class="muted">${t.joined} / ${t.max} slot terisi</p><button ${t.joined>=t.max?"disabled":""} onclick="choose('${t.id}')">${t.joined>=t.max?"Kuota penuh":"Daftar turnamen"}</button></article>`).join("")}
+function choose(id){selected=tournaments.find(t=>t.id===id);if(!selected||selected.joined>=selected.max)return;document.getElementById("register").classList.remove("hidden");document.getElementById("payment").classList.add("hidden");document.getElementById("eventTitle").textContent=selected.name;document.getElementById("eventInfo").textContent=`Fee ${rupiah(selected.fee)} • Maksimal ${selected.max} peserta`;document.getElementById("register").scrollIntoView({behavior:"smooth"})}
+document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();participant={nickname:document.getElementById("nickname").value.trim(),gameid:document.getElementById("gameid").value.trim(),phone:document.getElementById("phone").value.trim()};document.getElementById("payDetails").textContent=`${selected.name} • ${participant.nickname} • ID ${participant.gameid}`;document.getElementById("payPrice").textContent=rupiah(selected.fee);document.getElementById("payment").classList.remove("hidden");document.getElementById("payment").scrollIntoView({behavior:"smooth"})});
+document.getElementById("proofBtn").addEventListener("click",()=>{const msg=encodeURIComponent(`Halo admin NS17, saya sudah transfer untuk ${selected.name}. Nama: ${participant.nickname}, ID game: ${participant.gameid}, WA: ${participant.phone}, fee: ${rupiah(selected.fee)}. Mohon verifikasi pembayaran.`);window.open(`https://wa.me/${adminNumber}?text=${msg}`,"_blank");document.getElementById("paymentMsg").textContent="WhatsApp admin terbuka. Setelah pembayaran valid, admin memberikan link grup turnamen."});
+render();
+</script></body></html>
